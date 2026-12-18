@@ -143,9 +143,9 @@ Kế thừa 5 trạng thái từ [companion.ts](file:///e:/project/remine/src/ty
 - [x] Xây dựng UI Dashboard, Permissions Checklist, Customize và Preview bằng Vue 3.
 
 ### Phase 3: Capacitor Native Plugin & Overlay Service
-- [ ] Viết `RemineCompanionPlugin.kt` kết nối Vue 3 với Android Native.
-- [ ] Viết `RemineOverlayService.kt` (`ForegroundService` + `WindowManager` + Coil GIF) hỗ trợ kéo thả và không cướp focus bàn phím.
-- [ ] Copy bộ GIF từ `shared/assets/` vào `app/android/app/src/main/assets/` (hoặc `res/raw`) khi build.
+- [x] Viết `RemineCompanionPlugin.kt` kết nối Vue 3 với Android Native.
+- [x] Viết `RemineOverlayService.kt` (`ForegroundService` + `WindowManager` + Coil GIF) hỗ trợ kéo thả và không cướp focus bàn phím.
+- [x] Copy bộ GIF từ `shared/assets/` vào `app/android/app/src/main/assets/` (hoặc `res/raw`) khi build.
 
 ### Phase 4: AccessibilityService & App Detectors
 - [ ] Viết `RemineAccessibilityService.kt` + `StateMachine.kt` (có debounce/throttle).
