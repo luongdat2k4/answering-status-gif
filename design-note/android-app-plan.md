@@ -138,9 +138,9 @@ Kế thừa 5 trạng thái từ [companion.ts](file:///e:/project/remine/src/ty
 - [x] Kiểm tra `npm run build`, `npm run typecheck`, `npm test` trong `extension/` hoạt động bình thường sau khi di chuyển.
 
 ### Phase 2: Khởi tạo `app/` (Vue 3 + Tailwind + Capacitor)
-- [ ] Khởi tạo project Vite + Vue 3 + TypeScript + Tailwind CSS + `@iconify/vue` trong `app/`.
-- [ ] Cài đặt `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` và chạy `npx cap add android`.
-- [ ] Xây dựng UI Dashboard, Permissions Checklist, Customize và Preview bằng Vue 3.
+- [x] Khởi tạo project Vite + Vue 3 + TypeScript + Tailwind CSS + `@iconify/vue` trong `app/`.
+- [x] Cài đặt `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` và chạy `npx cap add android`.
+- [x] Xây dựng UI Dashboard, Permissions Checklist, Customize và Preview bằng Vue 3.
 
 ### Phase 3: Capacitor Native Plugin & Overlay Service
 - [ ] Viết `RemineCompanionPlugin.kt` kết nối Vue 3 với Android Native.
