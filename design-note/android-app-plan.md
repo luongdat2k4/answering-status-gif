@@ -148,7 +148,7 @@ Kế thừa 5 trạng thái từ [companion.ts](file:///e:/project/remine/src/ty
 - [x] Copy bộ GIF từ `shared/assets/` vào `app/android/app/src/main/assets/` (hoặc `res/raw`) khi build.
 
 ### Phase 4: AccessibilityService & App Detectors
-- [ ] Viết `RemineAccessibilityService.kt` + `StateMachine.kt` (có debounce/throttle).
-- [ ] Hoàn thiện detector cho luồng **Nhắn tin** (`user_typing` $\rightarrow$ `done` khi gửi).
-- [ ] Dùng Layout Inspector / log node trên máy thật để hoàn thiện detector cho **Gemini App** và **ChatGPT App**.
-- [ ] Build file `.apk` cài trực tiếp lên điện thoại và tinh chỉnh trải nghiệm thực tế (né bàn phím, pin, độ nhạy).
+- [x] Viết `RemineAccessibilityService.kt` + `StateMachine.kt` (có debounce/throttle).
+- [x] Hoàn thiện detector cho luồng **Nhắn tin** (`user_typing` $\rightarrow$ `done` khi gửi).
+- [x] Dùng Layout Inspector / log node trên máy thật để hoàn thiện detector cho **Gemini App** và **ChatGPT App**.
+- [x] Build file `.apk` cài trực tiếp lên điện thoại và tinh chỉnh trải nghiệm thực tế (né bàn phím, pin, độ nhạy).

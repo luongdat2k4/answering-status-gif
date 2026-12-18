@@ -4,4 +4,5 @@
     <string name="title_activity_main">Remine</string>
     <string name="package_name">com.remine.companion</string>
     <string name="custom_url_scheme">com.remine.companion</string>
+    <string name="accessibility_service_description">Nhận biết ứng dụng đang mở và trạng thái gõ tin nhắn / AI trả lời để đồng bộ biểu cảm nhân vật Remine.</string>
 </resources>
