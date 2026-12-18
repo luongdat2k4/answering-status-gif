@@ -280,10 +280,10 @@ onUnmounted(() => {
         <span>Remine</span>
       </button>
 
-      <!-- Companion Character Card -->
+      <!-- Companion Character -->
       <div
         v-else
-        class="rounded-2xl p-1.5 shadow-lg border backdrop-blur-md transition-transform duration-200 hover:scale-[1.03] bg-white/85 border-zinc-200/70 dark:bg-zinc-900/85 dark:border-zinc-700/70"
+        class="bg-transparent transition-transform duration-200 hover:scale-[1.03] cursor-grab"
         :class="{ 'cursor-grabbing scale-[1.04]': isDragging }"
         @pointerdown="startDrag"
       >
@@ -293,7 +293,7 @@ onUnmounted(() => {
             :src="gifUrls[currentState]"
             :alt="currentMeta.label"
             :class="sizeClass"
-            class="object-contain pointer-events-none rounded-xl"
+            class="object-contain pointer-events-none"
             draggable="false"
           />
         </Transition>
