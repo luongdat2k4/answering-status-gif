@@ -11,7 +11,7 @@ import manifest from './src/manifest.config';
  * duplicating GIF binaries into `public/`.
  */
 function rootAssetsPlugin(): Plugin {
-  const sourceDir = resolve(__dirname, 'assets');
+  const sourceDir = resolve(__dirname, '../shared/assets');
   let outDir = resolve(__dirname, 'dist');
 
   return {

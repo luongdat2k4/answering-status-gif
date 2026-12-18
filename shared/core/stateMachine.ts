@@ -1,4 +1,4 @@
-import type { CompanionState } from '@/types/companion';
+import type { CompanionState } from './companion';
 
 export type AiSignal = 'idle' | 'thinking' | 'writing';
 export type StateListener = (state: CompanionState) => void;
