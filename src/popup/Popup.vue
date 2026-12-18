@@ -49,7 +49,7 @@ async function showOnCurrentTab(): Promise<void> {
       await chrome.tabs.sendMessage(tab.id, { type: 'REMINE_SHOW_ON_TAB' });
     }
   } catch {
-    // Ignore if active tab is not a Gemini page
+    // Ignore if active tab is not a supported AI page
   }
 }
 </script>
@@ -64,7 +64,7 @@ async function showOnCurrentTab(): Promise<void> {
         </div>
         <div>
           <h1 class="text-sm font-semibold text-zinc-900 leading-tight">Remine</h1>
-          <p class="text-[11px] text-zinc-500">Gemini Status Companion</p>
+          <p class="text-[11px] text-zinc-500">Gemini &amp; ChatGPT Companion</p>
         </div>
       </div>
 

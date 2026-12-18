@@ -2,7 +2,7 @@
   "name": "remine",
   "version": "0.1.0",
   "private": true,
-  "description": "Remine — Gemini Status Companion Chrome Extension (MV3)",
+  "description": "Remine — Gemini & ChatGPT Status Companion Chrome Extension (MV3)",
   "type": "module",
   "scripts": {
     "dev": "vite",

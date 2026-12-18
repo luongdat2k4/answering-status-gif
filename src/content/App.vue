@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
 import { computed, onMounted, onUnmounted, ref, watch, type CSSProperties } from 'vue';
-import { GeminiAdapter } from '@/adapters/gemini';
+import { createPlatformAdapter } from '@/adapters';
 import { useSettings } from '@/composables/useSettings';
 import { CompanionStateMachine } from '@/core/stateMachine';
 import {
@@ -24,7 +24,7 @@ const liveCoords = ref<{ x: number; y: number } | null>(null);
 const widgetRef = ref<HTMLElement | null>(null);
 
 const stateMachine = new CompanionStateMachine();
-const adapter = new GeminiAdapter();
+const adapter = createPlatformAdapter();
 let unsubscribeState: (() => void) | null = null;
 
 const gifUrls = computed<Record<CompanionState, string>>(() => {
