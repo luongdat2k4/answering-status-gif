@@ -38,6 +38,20 @@ function onOpacityInput(event: Event): void {
   const target = event.target as HTMLInputElement;
   void updateSettings({ idleOpacity: Number(target.value) });
 }
+
+async function showOnCurrentTab(): Promise<void> {
+  if (!settings.value.enabled) {
+    await updateSettings({ enabled: true });
+  }
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id !== undefined) {
+      await chrome.tabs.sendMessage(tab.id, { type: 'REMINE_SHOW_ON_TAB' });
+    }
+  } catch {
+    // Ignore if active tab is not a Gemini page
+  }
+}
 </script>
 
 <template>
@@ -214,7 +228,14 @@ function onOpacityInput(event: Event): void {
 
     <!-- Footer -->
     <footer class="flex items-center justify-between text-[11px] text-zinc-400 px-1">
-      <span>Áp dụng ngay trên tab Gemini</span>
+      <button
+        type="button"
+        class="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-700 font-medium"
+        @click="showOnCurrentTab"
+      >
+        <Icon icon="lucide:eye" class="w-3.5 h-3.5" />
+        <span>Hiện lại trên tab</span>
+      </button>
       <button
         type="button"
         class="text-zinc-500 hover:text-zinc-800 underline underline-offset-2"

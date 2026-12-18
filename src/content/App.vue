@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import { computed, onMounted, onUnmounted, ref, type CSSProperties } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch, type CSSProperties } from 'vue';
 import { GeminiAdapter } from '@/adapters/gemini';
 import { useSettings } from '@/composables/useSettings';
 import { CompanionStateMachine } from '@/core/stateMachine';
@@ -147,11 +147,34 @@ function hideOnThisTab(): void {
   isHiddenOnTab.value = true;
 }
 
+function handleRuntimeMessage(message: unknown): void {
+  if (
+    typeof message === 'object' &&
+    message !== null &&
+    'type' in message &&
+    (message as { type: string }).type === 'REMINE_SHOW_ON_TAB'
+  ) {
+    isHiddenOnTab.value = false;
+    isMinimized.value = false;
+  }
+}
+
+watch(
+  () => settings.value.enabled,
+  (enabled) => {
+    if (enabled) {
+      isHiddenOnTab.value = false;
+    }
+  },
+);
+
 onMounted(() => {
   preloadGifs();
   unsubscribeState = stateMachine.subscribe((next) => {
     currentState.value = next;
   });
+
+  chrome.runtime.onMessage.addListener(handleRuntimeMessage);
 
   isDark.value = adapter.isDarkMode();
   adapter.mount({
@@ -165,6 +188,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  chrome.runtime.onMessage.removeListener(handleRuntimeMessage);
   unsubscribeState?.();
   adapter.unmount();
   stateMachine.destroy();
@@ -236,7 +260,7 @@ onUnmounted(() => {
           <button
             type="button"
             class="p-1 rounded-full hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/60 dark:hover:text-red-400"
-            title="Ẩn trên tab này"
+            title="Ẩn trên tab này (bật lại trong Popup hoặc F5)"
             @click="hideOnThisTab"
           >
             <Icon icon="lucide:eye-off" class="w-3.5 h-3.5" />
