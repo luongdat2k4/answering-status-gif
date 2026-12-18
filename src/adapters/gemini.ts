@@ -25,6 +25,8 @@ function getInputText(el: HTMLElement | null): string {
 }
 
 const STOP_BUTTON_SELECTORS = [
+  'button[aria-label*="Stop generating" i]',
+  'button[aria-label*="Stop response" i]',
   'button[aria-label*="Stop" i]',
   'button[aria-label*="Dừng" i]',
   'button[mattooltip*="Stop" i]',
@@ -40,20 +42,18 @@ const SEND_BUTTON_SELECTORS = [
   'button:has(mat-icon[fonticon="send"])',
 ];
 
-const THINKING_SELECTORS = [
+const ACTIVE_THINKING_SELECTORS = [
   'model-thoughts[data-thinking="true"]',
-  '.thinking-process-container',
-  '[aria-label*="Show thinking" i]',
   '[data-test-id="thinking-indicator"]',
   'mat-progress-spinner',
   '.avatar_spinner_animation',
 ];
 
-function queryFirst(selectors: string[]): HTMLElement | null {
+function queryFirst(selectors: string[], root: ParentNode = document): HTMLElement | null {
   for (const selector of selectors) {
     try {
-      const el = document.querySelector<HTMLElement>(selector);
-      if (el && isVisible(el)) return el;
+      const el = root.querySelector<HTMLElement>(selector);
+      if (el && isVisible(el) && !isDisabled(el)) return el;
     } catch {
       // Ignore unsupported CSS selector errors (e.g., :has in older contexts)
     }
@@ -61,10 +61,18 @@ function queryFirst(selectors: string[]): HTMLElement | null {
   return null;
 }
 
+function isDisabled(el: HTMLElement): boolean {
+  return el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true';
+}
+
 function isVisible(el: HTMLElement): boolean {
   if (!el.isConnected) return false;
   const style = window.getComputedStyle(el);
-  return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+  if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+    return false;
+  }
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.height > 0;
 }
 
 function parseRgbLuminance(color: string): number | null {
@@ -155,6 +163,7 @@ export class GeminiAdapter implements PlatformAdapter {
     this.notifyThemeIfChanged();
     this.evaluateAiState();
 
+    document.addEventListener('beforeinput', this.handleInput, true);
     document.addEventListener('input', this.handleInput, true);
     document.addEventListener('compositionstart', this.handleCompositionStart, true);
     document.addEventListener('compositionupdate', this.handleCompositionUpdate, true);
@@ -190,6 +199,7 @@ export class GeminiAdapter implements PlatformAdapter {
       this.rafId = null;
     }
 
+    document.removeEventListener('beforeinput', this.handleInput, true);
     document.removeEventListener('input', this.handleInput, true);
     document.removeEventListener('compositionstart', this.handleCompositionStart, true);
     document.removeEventListener('compositionupdate', this.handleCompositionUpdate, true);
@@ -255,7 +265,13 @@ export class GeminiAdapter implements PlatformAdapter {
 
   private evaluateAiState(): void {
     const stopButton = queryFirst(STOP_BUTTON_SELECTORS);
-    const thinkingEl = queryFirst(THINKING_SELECTORS);
+
+    const responseContainers = document.querySelectorAll<HTMLElement>('model-response');
+    const lastContainer =
+      responseContainers.length > 0 ? responseContainers[responseContainers.length - 1] : null;
+    const thinkingEl = lastContainer
+      ? queryFirst(ACTIVE_THINKING_SELECTORS, lastContainer)
+      : queryFirst(['model-thoughts[data-thinking="true"]', '[data-test-id="thinking-indicator"]']);
 
     const latestResponses = document.querySelectorAll<HTMLElement>(
       'model-response message-content, .model-response-text, message-content',
