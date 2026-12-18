@@ -3,12 +3,26 @@ import type { PlatformAdapter, PlatformCallbacks } from './types';
 
 const THROTTLE_MS = 120;
 
-const INPUT_SELECTORS = [
-  'rich-textarea .ql-editor[contenteditable="true"]',
-  'rich-textarea [contenteditable="true"]',
-  '[role="textbox"][contenteditable="true"]',
-  'div.ql-editor[contenteditable="true"]',
-];
+const INPUT_SELECTOR =
+  'rich-textarea .ql-editor, rich-textarea [contenteditable], [role="textbox"][contenteditable], div.ql-editor[contenteditable], textarea';
+
+function isPromptInputTarget(event: Event): HTMLElement | null {
+  const path = event.composedPath();
+  for (const node of path) {
+    if (!(node instanceof HTMLElement)) continue;
+    if (node.id === 'remine-companion-root') return null;
+    if (node.matches(INPUT_SELECTOR)) return node;
+  }
+  return null;
+}
+
+function getInputText(el: HTMLElement | null): string {
+  if (!el) return '';
+  if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) {
+    return el.value.trim();
+  }
+  return el.innerText?.trim() ?? '';
+}
 
 const STOP_BUTTON_SELECTORS = [
   'button[aria-label*="Stop" i]',
@@ -67,7 +81,6 @@ export class GeminiAdapter implements PlatformAdapter {
 
   private callbacks: PlatformCallbacks | null = null;
   private observer: MutationObserver | null = null;
-  private attachedInput: HTMLElement | null = null;
   private lastUrl = '';
   private lastTextSnapshot = '';
   private lastDarkState: boolean | null = null;
@@ -75,28 +88,38 @@ export class GeminiAdapter implements PlatformAdapter {
   private rafId: number | null = null;
   private isComposing = false;
 
-  private readonly handleInput = (): void => {
-    this.callbacks?.onUserTyping();
+  private readonly handleInput = (event: Event): void => {
+    if (isPromptInputTarget(event)) {
+      this.callbacks?.onUserTyping();
+    }
   };
 
-  private readonly handleCompositionStart = (): void => {
-    this.isComposing = true;
-    this.callbacks?.onUserTyping();
+  private readonly handleCompositionStart = (event: Event): void => {
+    if (isPromptInputTarget(event)) {
+      this.isComposing = true;
+      this.callbacks?.onUserTyping();
+    }
   };
 
-  private readonly handleCompositionUpdate = (): void => {
-    this.callbacks?.onUserTyping();
+  private readonly handleCompositionUpdate = (event: Event): void => {
+    if (isPromptInputTarget(event)) {
+      this.callbacks?.onUserTyping();
+    }
   };
 
-  private readonly handleCompositionEnd = (): void => {
-    this.isComposing = false;
-    this.callbacks?.onUserTyping();
+  private readonly handleCompositionEnd = (event: Event): void => {
+    if (isPromptInputTarget(event)) {
+      this.isComposing = false;
+      this.callbacks?.onUserTyping();
+    }
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    const inputEl = isPromptInputTarget(event);
+    if (!inputEl) return;
+
     if (event.key === 'Enter' && !event.shiftKey && !this.isComposing && !event.isComposing) {
-      const text = this.attachedInput?.innerText?.trim() ?? '';
-      if (text.length > 0) {
+      if (getInputText(inputEl).length > 0) {
         this.callbacks?.onPromptSubmitted();
       }
     }
@@ -109,8 +132,8 @@ export class GeminiAdapter implements PlatformAdapter {
     for (const selector of SEND_BUTTON_SELECTORS) {
       try {
         if (target.closest(selector)) {
-          const text = this.attachedInput?.innerText?.trim() ?? '';
-          if (text.length > 0) {
+          const activeInput = document.querySelector<HTMLElement>(INPUT_SELECTOR);
+          if (getInputText(activeInput).length > 0) {
             this.callbacks?.onPromptSubmitted();
           }
           return;
@@ -129,10 +152,14 @@ export class GeminiAdapter implements PlatformAdapter {
     this.callbacks = callbacks;
     this.lastUrl = window.location.href;
 
-    this.attachInputListeners();
     this.notifyThemeIfChanged();
     this.evaluateAiState();
 
+    document.addEventListener('input', this.handleInput, true);
+    document.addEventListener('compositionstart', this.handleCompositionStart, true);
+    document.addEventListener('compositionupdate', this.handleCompositionUpdate, true);
+    document.addEventListener('compositionend', this.handleCompositionEnd, true);
+    document.addEventListener('keydown', this.handleKeyDown, true);
     document.addEventListener('click', this.handleDocumentClick, true);
     window.addEventListener('popstate', this.handlePopState);
 
@@ -163,7 +190,11 @@ export class GeminiAdapter implements PlatformAdapter {
       this.rafId = null;
     }
 
-    this.detachInputListeners();
+    document.removeEventListener('input', this.handleInput, true);
+    document.removeEventListener('compositionstart', this.handleCompositionStart, true);
+    document.removeEventListener('compositionupdate', this.handleCompositionUpdate, true);
+    document.removeEventListener('compositionend', this.handleCompositionEnd, true);
+    document.removeEventListener('keydown', this.handleKeyDown, true);
     document.removeEventListener('click', this.handleDocumentClick, true);
     window.removeEventListener('popstate', this.handlePopState);
     this.callbacks = null;
@@ -210,38 +241,8 @@ export class GeminiAdapter implements PlatformAdapter {
     if (window.location.href !== this.lastUrl) {
       this.lastUrl = window.location.href;
       this.lastTextSnapshot = '';
-      this.detachInputListeners();
-      this.attachInputListeners();
       this.callbacks?.onAiSignal('idle');
-      return;
     }
-
-    if (!this.attachedInput || !this.attachedInput.isConnected) {
-      this.detachInputListeners();
-      this.attachInputListeners();
-    }
-  }
-
-  private attachInputListeners(): void {
-    const inputEl = queryFirst(INPUT_SELECTORS);
-    if (!inputEl || inputEl === this.attachedInput) return;
-
-    this.attachedInput = inputEl;
-    inputEl.addEventListener('input', this.handleInput);
-    inputEl.addEventListener('compositionstart', this.handleCompositionStart);
-    inputEl.addEventListener('compositionupdate', this.handleCompositionUpdate);
-    inputEl.addEventListener('compositionend', this.handleCompositionEnd);
-    inputEl.addEventListener('keydown', this.handleKeyDown, true);
-  }
-
-  private detachInputListeners(): void {
-    if (!this.attachedInput) return;
-    this.attachedInput.removeEventListener('input', this.handleInput);
-    this.attachedInput.removeEventListener('compositionstart', this.handleCompositionStart);
-    this.attachedInput.removeEventListener('compositionupdate', this.handleCompositionUpdate);
-    this.attachedInput.removeEventListener('compositionend', this.handleCompositionEnd);
-    this.attachedInput.removeEventListener('keydown', this.handleKeyDown, true);
-    this.attachedInput = null;
   }
 
   private notifyThemeIfChanged(): void {
