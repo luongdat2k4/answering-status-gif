@@ -56,9 +56,11 @@ const positionStyle = computed<CSSProperties>(() => {
 
   const { position, customCoords } = settings.value;
   if (position === 'custom' && customCoords) {
+    const maxX = Math.max(8, window.innerWidth - 140);
+    const maxY = Math.max(8, window.innerHeight - 140);
     return {
-      left: `${customCoords.x}px`,
-      top: `${customCoords.y}px`,
+      left: `${clamp(customCoords.x, 8, maxX)}px`,
+      top: `${clamp(customCoords.y, 8, maxY)}px`,
     };
   }
 
